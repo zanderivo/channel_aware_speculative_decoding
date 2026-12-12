@@ -1,0 +1,28 @@
+# Python virtual environments & bytecode
+.venv/
+venv/
+env/
+**/__pycache__/
+*.py[cod]
+
+# Heavy model weights & optional compiled binaries (downloaded per README)
+models/
+tools/
+
+# Regenerated figure outputs & smoke-test caches
+figures/out/
+results/quick/
+
+# Local run logs & auto-generated Simulink binaries/caches (contain local paths/metadata)
+*.log
+results/full_run.log
+simulink/link_ref.slx
+*.slx
+*.slxc
+slprj/
+
+# Editor / OS artifacts
+*.asv
+*.m~
+.DS_Store
+Thumbs.db

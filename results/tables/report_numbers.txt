@@ -1,0 +1,237 @@
+== Trace and source statistics ==
+positions 5402 (code 1076, prose 4326), prompts 50
+alpha0 all 0.7543 code 0.9147 non-code 0.7145
+alpha_K (K=4, unquantized) all 0.7532 code 0.9168 non-code 0.7125; top-4 draft mass 0.8919
+alpha_K for K=1,2,4,8,16: [0.7019 0.7416 0.7532 0.7564 0.757]
+H(q) mean 1.590 (code 0.399, non-code 1.886), H(p) mean 1.028 bits
+corr(H(q), alpha0) -0.787; lag-1 autocorrelation of alpha0 0.306
+timing: Tq 5.69 ms (GPU 2.23 ms), Tp(gamma=[0 1 3 5 7]) = [56.54 58.6 62.72 66.85 70.98] ms
+timing PyTorch ref: Tq_cpu 36.20 ms, Tp_gpu = [30.28 35.33 35.27 33.74 33.66] ms
+
+== Per-tier complexity ladder (sorted by ascending H(q)) ==
+tier | n_pos | H(q) | H(p) | alpha0 | alpha4 | mass4
+T3: Code           | 1076 | 0.399 | 0.216 | 0.9147 | 0.9168 | 0.9817
+T4: Math           | 1222 | 1.301 | 0.785 | 0.7525 | 0.7556 | 0.9271
+T5: Open Reasoning | 1004 | 1.989 | 1.504 | 0.7118 | 0.6986 | 0.8594
+T2: Summarization  | 1232 | 2.113 | 1.247 | 0.6834 | 0.6900 | 0.8449
+T1: RAG QA         |  868 | 2.268 | 1.514 | 0.7081 | 0.6998 | 0.8353
+
+== PCM (K = 4) ==
+E[x^2] of transmitted probabilities 0.1603
+nb | SQNR uni | th uni | SQNR mu | th mu stat | th mu classic | sine | alpha uni | alpha mu | ratio uni | ratio mu | H(code) uni | H(code) mu
+2 | 12.29 | 14.88 | 6.84 | 7.91 | 1.93 | 13.80 | 0.6070 | 0.7340 | 0.8059 | 0.9745 | 1.20 | 1.96
+3 | 18.64 | 20.90 | 11.92 | 13.93 | 7.95 | 19.82 | 0.6815 | 0.7481 | 0.9048 | 0.9932 | 1.81 | 2.83
+4 | 24.84 | 26.92 | 17.59 | 19.95 | 13.97 | 25.84 | 0.7194 | 0.7518 | 0.9551 | 0.9981 | 2.55 | 3.69
+6 | 37.38 | 38.96 | 29.83 | 31.99 | 26.01 | 37.88 | 0.7464 | 0.7531 | 0.9910 | 0.9998 | 4.14 | 5.44
+8 | 49.87 | 51.01 | 42.37 | 44.03 | 38.05 | 49.92 | 0.7519 | 0.7532 | 0.9983 | 1.0000 | 5.79 | 7.27
+hand calc 1: q=0.05, nb=4 -> uniform 0.03125, mu-law 0.04884 (y = 0.4727)
+
+== n_b full-link sweep (QPSK, CRC-16, gamma 5) ==
+uniform nb=2 Nf=392 alpha=0.6070 ideal gain=2.410 | tau(E=[4 6 8 10 12]) sim [1.01 1.58 2.31 2.43 2.44] th [1.01 1.56 2.31 2.41 2.41]
+uniform nb=3 Nf=412 alpha=0.6815 ideal gain=2.792 | tau(E=[4 6 8 10 12]) sim [1.01 1.7 2.68 2.78 2.78] th [1.01 1.69 2.66 2.79 2.79]
+uniform nb=4 Nf=432 alpha=0.7194 ideal gain=3.008 | tau(E=[4 6 8 10 12]) sim [1.01 1.74 2.83 3.02 3.01] th [1.01 1.75 2.86 3.01 3.01]
+uniform nb=6 Nf=472 alpha=0.7464 ideal gain=3.167 | tau(E=[4 6 8 10 12]) sim [1.01 1.76 2.99 3.19 3.18] th [1.01 1.74 2.99 3.16 3.17]
+uniform nb=8 Nf=512 alpha=0.7519 ideal gain=3.199 | tau(E=[4 6 8 10 12]) sim [1.01 1.69 2.99 3.2 3.18] th [1 1.69 3.01 3.19 3.2]
+mulaw nb=2 Nf=392 alpha=0.7340 ideal gain=3.084 | tau(E=[4 6 8 10 12]) sim [1.02 1.86 2.96 3.07 3.07] th [1.02 1.86 2.94 3.08 3.08]
+mulaw nb=3 Nf=412 alpha=0.7481 ideal gain=3.172 | tau(E=[4 6 8 10 12]) sim [1.01 1.85 3.05 3.18 3.15] th [1.01 1.86 3.02 3.17 3.17]
+mulaw nb=4 Nf=432 alpha=0.7518 ideal gain=3.197 | tau(E=[4 6 8 10 12]) sim [1.01 1.82 3.04 3.19 3.2] th [1.01 1.83 3.03 3.19 3.2]
+mulaw nb=6 Nf=472 alpha=0.7531 ideal gain=3.205 | tau(E=[4 6 8 10 12]) sim [1.01 1.76 3.02 3.21 3.23] th [1.01 1.76 3.03 3.2 3.2]
+mulaw nb=8 Nf=512 alpha=0.7532 ideal gain=3.205 | tau(E=[4 6 8 10 12]) sim [1.01 1.7 3.01 3.18 3.18] th [1 1.69 3.01 3.2 3.21]
+
+== Ideal link (verifier validation) ==
+gamma | sim unq (SE) | cond. pred unq | renewal unq | sim nb8 (SE) | cond. pred nb8 | renewal nb8 | uniform-start gain | closed form at mean alpha 0.7519 | closed form at alpha0 0.7543
+1 | 1.731 (0.004) | 1.736 | 1.738 | 1.731 (0.004) | 1.734 | 1.736 | 1.753 | 1.752 | 1.754
+3 | 2.673 (0.012) | 2.678 | 2.681 | 2.668 (0.012) | 2.674 | 2.677 | 2.818 | 2.742 | 2.753
+5 | 3.213 (0.019) | 3.208 | 3.206 | 3.198 (0.019) | 3.193 | 3.199 | 3.543 | 3.302 | 3.321
+7 | 3.524 (0.025) | 3.507 | 3.512 | 3.475 (0.025) | 3.501 | 3.502 | 4.078 | 3.619 | 3.644
+
+== Hand calculation 2 rows (gamma = 5) ==
+case | proposal Pb, Pok, Etau (alpha 0.75) | sim channel BER | sim 1-FER | th Pok | sim Etau | Eq2 on trace (renewal) | Eq2 mean alpha
+QPSK 8 dB none | 1.9e-04 0.907 3.08 | 1.96e-04 | 0.905 | 0.907 (bit-level 0.907) | 2.987 +- 0.020 | 3.005 | 3.088
+QPSK 8 dB hamming | 3.6e-03 0.966 3.21 | 3.63e-03 | 0.966 | 0.966 (bit-level 0.966) | 3.124 +- 0.020 | 3.128 | 3.224
+16QAM 8 dB none | 9.3e-03 0.009 1.02 | 9.43e-03 | 0.008 | 0.008 (bit-level 0.009) | 1.021 +- 0.004 | 1.021 | 1.019
+16QAM 8 dB hamming | 3.4e-02 0.065 1.15 | 3.31e-02 | 0.098 | 0.065 (bit-level 0.065) | 1.245 +- 0.015 | 1.162 | 1.150
+16QAM 12 dB none | 1.4e-04 0.931 3.13 | 1.43e-04 | 0.930 | 0.931 (bit-level 0.931) | 3.057 +- 0.020 | 3.056 | 3.145
+16QAM 12 dB hamming | 2.7e-03 0.981 3.25 | 2.65e-03 | 0.983 | 0.981 (bit-level 0.981) | 3.155 +- 0.020 | 3.160 | 3.259
+
+== Real-frame statistics and measured-BER prediction (gamma = 5) ==
+UNSCRAMBLED: fraction of ones uncoded 0.3371, Hamming 0.3636; 16-QAM mean |s|^2 1.2238 / 1.2138 (0.88 / 0.84 dB); 2877 frames
+SCRAMBLED (transmitted): fraction of ones uncoded 0.5031, Hamming 0.4971; 16-QAM mean |s|^2 0.9764 / 1.0196 (-0.104 / 0.084 dB)
+case | sim chBER | berawgn pc | ratio | Pok from measured pc | sim 1-FER | Pok theory
+QPSK 8 dB none | 1.963e-04 | 1.909e-04 | 1.028 | 0.904 | 0.905 | 0.907
+QPSK 8 dB hamming | 3.625e-03 | 3.623e-03 | 1.001 | 0.966 | 0.966 | 0.966
+16QAM 8 dB none | 9.427e-03 | 9.247e-03 | 1.019 | 0.008 | 0.008 | 0.009
+16QAM 8 dB hamming | 3.309e-02 | 3.354e-02 | 0.987 | 0.070 | 0.098 | 0.065
+16QAM 12 dB none | 1.425e-04 | 1.387e-04 | 1.028 | 0.930 | 0.930 | 0.931
+16QAM 12 dB hamming | 2.654e-03 | 2.666e-03 | 0.995 | 0.981 | 0.983 | 0.981
+16-QAM + Hamming codeword failures (random coded bits, 7 x 4 x 2e5 bits per point):
+  8 dB: pc 3.366e-02, Pw measured 1.910e-02 vs independent 2.125e-02 (ratio 0.899); Pok = (1-Pw)^128: 0.085 vs 0.064
+  10 dB: pc 1.221e-02, Pw measured 2.699e-03 vs independent 3.007e-03 (ratio 0.897); Pok = (1-Pw)^128: 0.708 vs 0.680
+  12 dB: pc 2.679e-03, Pw measured 1.225e-04 vs independent 1.493e-04 (ratio 0.820); Pok = (1-Pw)^128: 0.984 vs 0.981
+6 dB channel BER sim/theory: QPSK 1.007, 16-QAM 1.009, 16-QAM+Ham 0.990
+8 dB channel BER sim/theory: QPSK 1.028, 16-QAM 1.019, 16-QAM+Ham 0.987
+10 dB channel BER sim/theory: QPSK 1.320, 16-QAM 1.013, 16-QAM+Ham 0.989
+12 dB channel BER sim/theory: QPSK 0.000, 16-QAM 1.028, 16-QAM+Ham 0.995
+
+== Hand calculation 3: gamma 3 vs 5, QPSK uncoded ==
+6 dB: Etau sim gamma=1,3,5,7: [1.56 1.8 1.69 1.52]
+10 dB: Etau sim gamma=1,3,5,7: [1.73 2.67 3.2 3.52]
+
+== Channel-aware vs channel-oblivious speculative decoding (QPSK, n_b = 8 uniform) ==
+E[tau] = tokens per cloud verification pass. Baseline A: gamma 5, CRC only (proposal baseline).
+Baseline B: gamma 7, CRC only (best fixed choice for a clean channel).
+Channel-aware: (gamma, code) chosen per Eb/N0 by the renewal prediction (theory), value = simulation.
+Eb/N0 | A sim (+-95%) | B sim (+-95%) | aware choice | aware sim (+-95%) | aware theory | gain vs A | gain vs B
+3 dB | 1.000 (0.000) | 1.000 (0.000) | gamma 1 hamming | 1.068 (0.007) | 1.068 | +6.8% | +6.8%
+4 dB | 1.005 (0.004) | 1.000 (0.000) | gamma 1 hamming | 1.232 (0.013) | 1.225 | +22.6% | +23.2%
+5 dB | 1.112 (0.019) | 1.052 (0.015) | gamma 3 hamming | 1.493 (0.034) | 1.496 | +34.3% | +42.0%
+6 dB | 1.691 (0.038) | 1.519 (0.038) | gamma 5 hamming | 2.181 (0.037) | 2.146 | +29.0% | +43.6%
+7 dB | 2.529 (0.038) | 2.537 (0.046) | gamma 7 hamming | 2.975 (0.048) | 2.985 | +17.6% | +17.2%
+8 dB | 2.987 (0.038) | 3.221 (0.047) | gamma 7 hamming | 3.386 (0.048) | 3.394 | +13.3% | +5.1%
+9 dB | 3.145 (0.039) | 3.434 (0.049) | gamma 7 hamming | 3.483 (0.050) | 3.488 | +10.7% | +1.4%
+10 dB | 3.198 (0.037) | 3.517 (0.050) | gamma 7 hamming | 3.514 (0.050) | 3.501 | +9.9% | -0.1%
+11 dB | 3.179 (0.036) | 3.491 (0.049) | gamma 7 hamming | 3.474 (0.049) | 3.502 | +9.3% | -0.5%
+
+== gamma* resolution: best vs second-best simulated E[tau], z = diff / combined SE ==
+BPSK none 7 dB: gamma 5 vs 7 differ by 0.006 (z = 0.2), blocks [3229 4578 10436 10290]
+BPSK hamming 6 dB: gamma 5 vs 3 differ by 0.001 (z = 0.1), blocks [3312 4962 9735 12409]
+QPSK none 7 dB: gamma 7 vs 5 differ by 0.008 (z = 0.3), blocks [3210 4607 10297 10125]
+16QAM none 9 dB: gamma 1 vs 3 differ by 0.002 (z = 0.1), blocks [3768 3715 4162 4360]
+16QAM none 11 dB: gamma 7 vs 5 differ by 0.050 (z = 1.6), blocks [3190 4436 9739 11297]
+16QAM hamming 8 dB: gamma 3 vs 1 differ by 0.004 (z = 0.3), blocks [3791 3717 4151 4549]
+16QAM hamming 9 dB: gamma 3 vs 5 differ by 0.031 (z = 1.2), blocks [3373 5484 8219 8771]
+16QAM hamming 10 dB: gamma 7 vs 5 differ by 0.010 (z = 0.3), blocks [3219 4449 9956 11708]
+
+== Throughput (Theta, tokens/s), gamma* ==
+cloud-only streaming Theta0 = 1/Tp(0) = 17.69 tok/s; RTT-per-token WAN 13.07 tok/s, MEC 16.25 tok/s
+profile wan (Trtt=20 ms): best speedup vs streaming 1.560, vs RTT-per-token 2.112
+profile mec (Trtt=5 ms): best speedup vs streaming 1.791, vs RTT-per-token 1.949
+clean channel (ideal link, n_b = 8): target passes saved 1 - 1/E[tau] and break-even draft step vs streaming (WAN 20ms),
+  Tq* = (E[tau] Tp(0) - airtime(QPSK) - Trtt - Tp(gamma)) / gamma
+  gamma 1: E[tau] 1.731, passes saved 42.2%, Tq* = 18.64 ms (0.33 Tp(0))
+  gamma 3: E[tau] 2.668, passes saved 62.5%, Tq* = 22.17 ms (0.39 Tp(0))
+  gamma 5: E[tau] 3.198, passes saved 68.7%, Tq* = 18.27 ms (0.32 Tp(0))
+  gamma 7: E[tau] 3.475, passes saved 71.2%, Tq* = 14.57 ms (0.26 Tp(0))
+
+== Per-tier throughput & speedup (QPSK, sorted by ascending H(q)) ==
+T3: Code           | clean E[tau] g1,3,5,7 = [1.91 3.5 4.76 5.82] | WAN 12dB Best=43.29 tok/s (2.45x, g*=7) | MEC 12dB Best=48.73 tok/s (2.75x, g*=7) | WAN 6dB uncod 1.21x vs Ham 1.45x
+T4: Math           | clean E[tau] g1,3,5,7 = [1.74 2.7 3.24 3.54] | WAN 12dB Best=27.50 tok/s (1.55x, g*=5) | MEC 12dB Best=31.50 tok/s (1.78x, g*=5) | WAN 6dB uncod 1.03x vs Ham 1.17x
+T5: Open Reasoning | clean E[tau] g1,3,5,7 = [1.69 2.5 2.91 3.14] | WAN 12dB Best=24.71 tok/s (1.40x, g*=5) | MEC 12dB Best=28.89 tok/s (1.63x, g*=3) | WAN 6dB uncod 1.00x vs Ham 1.09x
+T2: Summarization  | clean E[tau] g1,3,5,7 = [1.67 2.42 2.8 2.99] | WAN 12dB Best=23.85 tok/s (1.35x, g*=3) | MEC 12dB Best=27.99 tok/s (1.58x, g*=3) | WAN 6dB uncod 1.00x vs Ham 1.07x
+T1: RAG QA         | clean E[tau] g1,3,5,7 = [1.69 2.51 2.89 3.09] | WAN 12dB Best=24.71 tok/s (1.40x, g*=3) | MEC 12dB Best=28.99 tok/s (1.64x, g*=3) | WAN 6dB uncod 1.01x vs Ham 1.09x
+-- profile wan (Tq = 5.69 ms, Trtt = 20 ms) --
+BPSK none: Tblk(gamma=[1 3 5 7]) = [85.57 103 120.4 137.9] ms, airtime = [1.28 3.2 5.12 7.04] ms
+   best Theta at E=[0 4 6 8 10 12 16]: sim [11.69 13.42 18.15 25.01 26.54 26.65 26.65] | th [11.69 13.43 18.05 25.07 26.53 26.56 26.56]
+   gamma* sim: [1 1 1 1 1 1 1 3 3 5 5 5 5 5 5 5 5]
+   gamma* th : [1 1 1 1 1 1 1 3 3 5 5 5 5 5 5 5 5]
+   max speedup vs streaming 1.506, vs RTT-per-token 2.039, at 12 dB
+BPSK hamming: Tblk(gamma=[1 3 5 7]) = [86.53 105.4 124.3 143.1] ms, airtime = [2.24 5.6 8.96 12.3] ms
+   best Theta at E=[0 4 6 8 10 12 16]: sim [11.56 14.18 20.29 25.3 25.89 25.7 25.7] | th [11.56 14.16 20 25.17 25.73 25.74 25.74]
+   gamma* sim: [1 1 1 1 1 1 3 3 3 5 5 5 5 5 5 5 5]
+   gamma* th : [1 1 1 1 1 1 3 3 5 5 5 5 5 5 5 5 5]
+   max speedup vs streaming 1.464, vs RTT-per-token 1.982, at 10 dB
+QPSK none: Tblk(gamma=[1 3 5 7]) = [84.93 101.4 117.9 134.3] ms, airtime = [0.64 1.6 2.56 3.52] ms
+   best Theta at E=[0 4 6 8 10 12 16]: sim [11.77 13.56 18.33 25.34 27.13 26.97 26.97] | th [11.77 13.53 18.19 25.5 27.1 27.14 27.14]
+   gamma* sim: [1 1 1 1 1 1 1 3 5 5 5 5 5 5 5 5 5]
+   gamma* th : [1 1 1 1 1 1 1 3 5 5 5 5 5 5 5 5 5]
+   max speedup vs streaming 1.534, vs RTT-per-token 2.076, at 10 dB
+QPSK hamming: Tblk(gamma=[1 3 5 7]) = [85.41 102.6 119.8 137] ms, airtime = [1.12 2.8 4.48 6.16] ms
+   best Theta at E=[0 4 6 8 10 12 16]: sim [11.71 14.43 20.65 26.08 26.71 26.68 26.68] | th [11.71 14.35 20.55 26.11 26.7 26.7 26.7]
+   gamma* sim: [1 1 1 1 1 1 3 3 5 5 5 5 5 5 5 5 5]
+   gamma* th : [1 1 1 1 1 1 3 3 5 5 5 5 5 5 5 5 5]
+   max speedup vs streaming 1.515, vs RTT-per-token 2.051, at 9 dB
+16QAM none: Tblk(gamma=[1 3 5 7]) = [84.61 100.6 116.6 132.6] ms, airtime = [0.32 0.8 1.28 1.76] ms
+   best Theta at E=[0 4 6 8 10 12 16]: sim [11.82 11.82 12.07 14.56 19.78 26.22 27.6] | th [11.82 11.82 12.04 14.49 19.65 26.21 27.43]
+   gamma* sim: [1 1 1 1 1 1 1 1 1 1 3 3 5 5 5 5 5]
+   gamma* th : [1 1 1 1 1 1 1 1 1 1 3 3 5 5 5 5 5]
+   max speedup vs streaming 1.560, vs RTT-per-token 2.112, at 15 dB
+16QAM hamming: Tblk(gamma=[1 3 5 7]) = [84.85 101.2 117.6 133.9] ms, airtime = [0.56 1.4 2.24 3.08] ms
+   best Theta at E=[0 4 6 8 10 12 16]: sim [11.79 11.81 12.82 16.67 23.54 26.84 27.09] | th [11.79 11.81 12.53 16.21 23.05 26.88 27.21]
+   gamma* sim: [1 1 1 1 1 1 1 1 1 3 3 5 5 5 5 5 5]
+   gamma* th : [1 1 1 1 1 1 1 1 1 1 3 5 5 5 5 5 5]
+   max speedup vs streaming 1.536, vs RTT-per-token 2.079, at 13 dB
+-- profile mec (Tq = 5.69 ms, Trtt = 5 ms) --
+BPSK none: Tblk(gamma=[1 3 5 7]) = [70.57 88 105.4 122.9] ms, airtime = [1.28 3.2 5.12 7.04] ms
+   best Theta at E=[0 4 6 8 10 12 16]: sim [14.17 16.27 22 29.27 30.52 30.47 30.47] | th [14.17 16.29 21.89 29.34 30.4 30.42 30.42]
+   gamma* sim: [1 1 1 1 1 1 1 3 3 3 3 3 3 3 3 3 3]
+   gamma* th : [1 1 1 1 1 1 1 3 3 3 3 3 3 3 3 3 3]
+   max speedup vs streaming 1.726, vs RTT-per-token 1.878, at 10 dB
+BPSK hamming: Tblk(gamma=[1 3 5 7]) = [71.53 90.4 109.3 128.1] ms, airtime = [2.24 5.6 8.96 12.3] ms
+   best Theta at E=[0 4 6 8 10 12 16]: sim [13.98 17.15 23.65 29.5 29.72 29.72 29.72] | th [13.98 17.13 23.32 29.23 29.61 29.62 29.62]
+   gamma* sim: [1 1 1 1 1 1 3 3 3 3 3 3 3 3 3 3 3]
+   gamma* th : [1 1 1 1 1 1 3 3 3 3 3 3 3 3 3 3 3]
+   max speedup vs streaming 1.680, vs RTT-per-token 1.829, at 10 dB
+QPSK none: Tblk(gamma=[1 3 5 7]) = [69.93 86.4 102.9 119.3] ms, airtime = [0.64 1.6 2.56 3.52] ms
+   best Theta at E=[0 4 6 8 10 12 16]: sim [14.3 16.47 22.26 29.71 31.08 30.9 30.9] | th [14.3 16.44 22.09 29.89 31.05 31.09 31.09]
+   gamma* sim: [1 1 1 1 1 1 1 3 3 3 5 5 5 5 5 5 5]
+   gamma* th : [1 1 1 1 1 1 1 3 3 3 5 5 5 5 5 5 5]
+   max speedup vs streaming 1.757, vs RTT-per-token 1.913, at 10 dB
+QPSK hamming: Tblk(gamma=[1 3 5 7]) = [70.41 87.6 104.8 122] ms, airtime = [1.12 2.8 4.48 6.16] ms
+   best Theta at E=[0 4 6 8 10 12 16]: sim [14.2 17.5 24.19 30.09 30.53 30.53 30.53] | th [14.2 17.4 24.06 30.17 30.56 30.56 30.56]
+   gamma* sim: [1 1 1 1 1 1 3 3 3 5 3 3 3 3 3 3 3]
+   gamma* th : [1 1 1 1 1 1 3 3 3 3 3 3 3 3 3 3 3]
+   max speedup vs streaming 1.732, vs RTT-per-token 1.885, at 9 dB
+16QAM none: Tblk(gamma=[1 3 5 7]) = [69.61 85.6 101.6 117.6] ms, airtime = [0.32 0.8 1.28 1.76] ms
+   best Theta at E=[0 4 6 8 10 12 16]: sim [14.37 14.37 14.67 17.7 23.24 30.36 31.67] | th [14.37 14.37 14.64 17.61 23.1 30.46 31.49]
+   gamma* sim: [1 1 1 1 1 1 1 1 1 1 3 3 3 5 5 5 5]
+   gamma* th : [1 1 1 1 1 1 1 1 1 1 3 3 3 5 5 5 5]
+   max speedup vs streaming 1.791, vs RTT-per-token 1.949, at 15 dB
+16QAM hamming: Tblk(gamma=[1 3 5 7]) = [69.85 86.2 102.6 118.9] ms, airtime = [0.56 1.4 2.24 3.08] ms
+   best Theta at E=[0 4 6 8 10 12 16]: sim [14.32 14.35 15.58 20.25 27.63 30.86 31.15] | th [14.32 14.35 15.23 19.69 27.06 30.84 31.19]
+   gamma* sim: [1 1 1 1 1 1 1 1 1 1 3 3 3 5 3 3 3]
+   gamma* th : [1 1 1 1 1 1 1 1 1 1 3 3 3 5 5 5 5]
+   max speedup vs streaming 1.761, vs RTT-per-token 1.917, at 15 dB
+
+== Hamming gain: Eb/N0 where E[tau] reaches 90% of its ideal value (gamma 5) ==
+BPSK none: 7.94 dB
+BPSK hamming: 7.46 dB
+QPSK none: 7.98 dB
+QPSK hamming: 7.48 dB
+16QAM none: 11.79 dB
+16QAM hamming: 10.86 dB
+
+== Shannon comparison (gamma 5, FER <= 1e-2) ==
+BPSK none: Rb = 100.0 kbps, eta = 1.000 b/s/Hz, needs 10 dB; C there = 345.9 kbps; Shannon min Eb/N0 = 0.00 dB; gap 10.00 dB
+BPSK hamming: Rb = 57.1 kbps, eta = 0.571 b/s/Hz, needs 9 dB; C there = 247.0 kbps; Shannon min Eb/N0 = -0.70 dB; gap 9.70 dB
+QPSK none: Rb = 200.0 kbps, eta = 2.000 b/s/Hz, needs 10 dB; C there = 439.2 kbps; Shannon min Eb/N0 = 1.76 dB; gap 8.24 dB
+QPSK hamming: Rb = 114.3 kbps, eta = 1.143 b/s/Hz, needs 9 dB; C there = 333.3 kbps; Shannon min Eb/N0 = 0.24 dB; gap 8.76 dB
+16QAM none: Rb = 400.0 kbps, eta = 4.000 b/s/Hz, needs 14 dB; C there = 666.5 kbps; Shannon min Eb/N0 = 5.74 dB; gap 8.26 dB
+16QAM hamming: Rb = 228.6 kbps, eta = 2.286 b/s/Hz, needs 13 dB; C there = 554.2 kbps; Shannon min Eb/N0 = 2.29 dB; gap 10.71 dB
+
+== Frame efficiency (nb = 8) ==
+gamma 1: Nf 128, efficiency 75.00%
+gamma 3: Nf 320, efficiency 90.00%
+gamma 5: Nf 512, efficiency 93.75%
+gamma 7: Nf 704, efficiency 95.45%
+
+== Validation ==
+V0 1 | V1 maxdev(nb>=4) 0.006 dB 1 | V2 34/34 1 | V3 single 1.000 double 1.0000 1 | V4 und 17 exp 15.3 burst 0 1 | V5 z [-1.3 -0.37 0.25 0.65 -0.82 -0.52 0.26 -1] 1 | V6 rejections 3/20 KS p 0.533 1 | V7 12/12 1
+V1 uniform-input sqnr [12.04 18.06 24.08 36.12 48.16] vs [12.04 18.06 24.08 36.12 48.16]
+V1 sine sqnr [12.81 19.09 25.31 37.61 49.79] vs [13.8 19.82 25.84 37.88 49.92]
+Simulink BER: [0.0374 0.0125 0.0024 0.000184;0.0375 0.0125 0.00245 0.000181;0.0976 0.059 0.0279 0.00927]
+ MATLAB BER: [0.0372 0.0125 0.00242 0.000207;0.0374 0.0125 0.00244 0.000189;0.0977 0.0588 0.028 0.00932]
+undetected frame errors in grid: 9 of 968307 corrupted frames (expected 14.8), 3269272 frames total
+total grid blocks 3269272, channel bits 1.89e+09
+grid blocks per point: min 3144, median 6194, max 12553; 95% half-width of E[tau]: median 0.016, max 0.050
+points with frame errors and E[tau] > 1.05: 120; their half-width max 0.049, blocks 3144-12553
+
+== Link-only BER sweep statistics ==
+bits per point: min 1e+06, max 1e+07; errors per point with errors: min 1
+BPSK none: first zero-error point 12 dB in 1e+07 bits -> BER < 3e-07 (95%)
+BPSK hamming: first zero-error point 11 dB in 1e+07 bits -> BER < 3e-07 (95%)
+QPSK none: first zero-error point 12 dB in 1e+07 bits -> BER < 3e-07 (95%)
+QPSK hamming: first zero-error point 12 dB in 1e+07 bits -> BER < 3e-07 (95%)
+16QAM none: first zero-error point 16 dB in 1e+07 bits -> BER < 3e-07 (95%)
+16QAM hamming: first zero-error point 16 dB in 1e+07 bits -> BER < 3e-07 (95%)
+Hamming(7,4) info-bit BER, BPSK, exact vs small-p approximation vs simulation:
+  0 dB: exact 1.1922e-01, approx 8.5872e-02 (ratio 0.720), sim 1.1995e-01
+  2 dB: exact 5.4962e-02, approx 3.8260e-02 (ratio 0.696), sim 5.5413e-02
+  4 dB: exact 1.6044e-02, approx 1.0909e-02 (ratio 0.680), sim 1.6124e-02
+  6 dB: exact 2.3250e-03, approx 1.5604e-03 (ratio 0.671), sim 2.3360e-03
+  8 dB: exact 1.1691e-04, approx 7.8048e-05 (ratio 0.668), sim 1.0900e-04
+BPSK none: 10 of 10 points (>= 100 errors) with exact theory inside the 95% CI; max |sim/theory - 1| = 0.084
+BPSK hamming: 7 of 10 points (>= 100 errors) with exact theory inside the 95% CI; max |sim/theory - 1| = 0.068
+QPSK none: 10 of 10 points (>= 100 errors) with exact theory inside the 95% CI; max |sim/theory - 1| = 0.120
+QPSK hamming: 9 of 10 points (>= 100 errors) with exact theory inside the 95% CI; max |sim/theory - 1| = 0.021
+16QAM none: 14 of 14 points (>= 100 errors) with exact theory inside the 95% CI; max |sim/theory - 1| = 0.066
+16QAM hamming: 2 of 13 points (>= 100 errors) with exact theory inside the 95% CI; max |sim/theory - 1| = 0.191
